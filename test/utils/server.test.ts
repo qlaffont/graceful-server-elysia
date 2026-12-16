@@ -11,11 +11,14 @@ export const app = new Elysia()
   });
 
 export const customApp = (
-  options: Parameters<typeof pluginGracefulServer>[0] = {},
+  options: Omit<
+    NonNullable<Parameters<typeof pluginGracefulServer>[0]>,
+    'livenessEndpoint' | 'readinessEndpoint'
+  > = {},
 ) => {
   const defaultOptions = {
-    livenessEndpoint: '/custom-live',
-    readinessEndpoint: '/custom-ready',
+    livenessEndpoint: '/custom-live' as const,
+    readinessEndpoint: '/custom-ready' as const,
     serverIsReadyOnStart: false,
     closePromises: [],
     onStart: () => {},

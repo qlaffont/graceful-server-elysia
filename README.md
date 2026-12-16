@@ -2,6 +2,10 @@
 
 Library inspired by [graceful-server](https://github.com/gquittet/graceful-server).
 
+## Requirements
+
+Elysia 2 (`elysia@^2.0.0-rc.9`). For Elysia 1.x, use `graceful-server-elysia@1`.
+
 ## Usage
 
 ```typescript

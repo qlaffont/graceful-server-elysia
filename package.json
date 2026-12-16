@@ -27,20 +27,22 @@
     "build": "tsup src/index.ts"
   },
   "peerDependencies": {
-    "elysia": "latest"
+    "elysia": "^2.0.0-rc.9"
   },
   "devDependencies": {
-    "@elysiajs/eden": "^1.0.6",
+    "@elysia/eden": "2.0.0-rc.2",
     "@typescript-eslint/eslint-plugin": "7.16.0",
     "@typescript-eslint/parser": "7.16.0",
     "bun-types": "latest",
+    "elysia": "2.0.0-rc.9",
     "eslint": "8.57.0",
     "eslint-config-prettier": "9.1.0",
     "eslint-plugin-import": "2.29.1",
     "eslint-plugin-prettier": "5.1.3",
     "eslint-plugin-simple-import-sort": "12.1.1",
     "prettier": "3.3.3",
-    "tsup": "^8.0.2"
+    "tsup": "^8.0.2",
+    "typescript": "^5.9.3"
   },
   "module": "dist/index.mjs"
 }
