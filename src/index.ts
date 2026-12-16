@@ -9,10 +9,13 @@ declare global {
   var gracefulServerEventEmitter: EventEmitter;
 }
 
-interface PluginGracefulServer {
+interface PluginGracefulServer<
+  Live extends string = string,
+  Ready extends string = string,
+> {
   serverIsReadyOnStart?: boolean;
-  livenessEndpoint?: string;
-  readinessEndpoint?: string;
+  livenessEndpoint?: Live;
+  readinessEndpoint?: Ready;
   closePromises?: Promise<void>[];
   onStart?: () => Promise<void> | void;
   onReady?: () => Promise<void> | void;
@@ -20,12 +23,18 @@ interface PluginGracefulServer {
   onShutdown?: () => Promise<void> | void;
 }
 
-export const pluginGracefulServer = (userConfig: PluginGracefulServer = {}) => {
+// Elysia 2 only types routes whose path is a literal, hence the generics
+export const pluginGracefulServer = <
+  const Live extends string = '/live',
+  const Ready extends string = '/ready',
+>(
+  userConfig: PluginGracefulServer<Live, Ready> = {},
+) => {
   global.gracefulServerEventEmitter = new EventEmitter();
 
-  const defaultConfig: Required<PluginGracefulServer> = {
-    livenessEndpoint: '/live',
-    readinessEndpoint: '/ready',
+  const defaultConfig: Required<PluginGracefulServer<Live, Ready>> = {
+    livenessEndpoint: '/live' as Live,
+    readinessEndpoint: '/ready' as Ready,
     serverIsReadyOnStart: false,
     closePromises: [],
     onStart: () => {},
@@ -45,16 +54,6 @@ export const pluginGracefulServer = (userConfig: PluginGracefulServer = {}) => {
 
     .get(
       config.readinessEndpoint,
-      () => {
-        if (global.gracefulServerIsReady) {
-          return {
-            status: 'ready',
-          };
-        }
-
-        // Elysia 1.4 removed `error`, a plain Response works on every 1.x
-        return new Response('Internal Server Error', { status: 500 });
-      },
       {
         response: {
           500: t.Any(),
@@ -63,15 +62,19 @@ export const pluginGracefulServer = (userConfig: PluginGracefulServer = {}) => {
           }),
         },
       },
+      () => {
+        if (global.gracefulServerIsReady) {
+          return {
+            status: 'ready',
+          };
+        }
+
+        return new Response('Internal Server Error', { status: 500 });
+      },
     )
 
     .get(
       config.livenessEndpoint,
-      ({ store: { startedSince } }) => {
-        return {
-          uptime: Math.round((Date.now() - startedSince) / 1000),
-        };
-      },
       {
         response: {
           200: t.Object({
@@ -79,16 +82,21 @@ export const pluginGracefulServer = (userConfig: PluginGracefulServer = {}) => {
           }),
         },
       },
+      ({ store: { startedSince } }) => {
+        return {
+          uptime: Math.round((Date.now() - startedSince) / 1000),
+        };
+      },
     )
 
-    .on('start', () => {
+    .onStart(() => {
       config.onStart();
 
       if (config.serverIsReadyOnStart) {
         setServerIsReady();
       }
     })
-    .on('stop', async () => {
+    .onStop(async () => {
       config.onShuttingDown();
       await Promise.all(config.closePromises);
       config.onShutdown();

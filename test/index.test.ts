@@ -1,5 +1,5 @@
 // test/index.test.ts
-import { treaty } from '@elysiajs/eden';
+import { treaty } from '@elysia/eden';
 import { beforeAll, describe, expect, it, mock } from 'bun:test';
 
 import { app, customApp } from './utils/server.test';
@@ -80,7 +80,7 @@ describe('Graceful server', () => {
       );
 
       await api['set-ready'].post();
-      await customApi.ready.get();
+      await customApi['custom-ready'].get();
 
       expect(mockFunction).toHaveBeenCalled();
     });
@@ -95,10 +95,10 @@ describe('Graceful server', () => {
         onShuttingDown: mockShutingdownFunction,
         onShutdown: mockShutdownFunction,
       })
-        .on('start', () => {
+        .onStart(() => {
           expect(mockStartFunction).toHaveBeenCalled();
         })
-        .on('stop', () => {
+        .onStop(() => {
           expect(mockShutingdownFunction).toHaveBeenCalled();
           setTimeout(() => {
             expect(mockShutdownFunction).toHaveBeenCalled();
