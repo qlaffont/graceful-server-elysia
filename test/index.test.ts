@@ -31,10 +31,11 @@ describe('Graceful server', () => {
 
     describe('/ready', () => {
       it('should return ready', async () => {
-        const { status } = await api.ready.get();
+        const { status, error } = await api.ready.get();
 
         expect(status).not.toBe(404);
         expect(status).toBe(500);
+        expect(error?.value).toBe('Internal Server Error');
       });
 
       it('should return ready programmatically', async () => {
