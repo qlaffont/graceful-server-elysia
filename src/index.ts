@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 
-import { Elysia, error, t } from 'elysia';
+import { Elysia, t } from 'elysia';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -52,7 +52,8 @@ export const pluginGracefulServer = (userConfig: PluginGracefulServer = {}) => {
           };
         }
 
-        return error(500);
+        // Elysia 1.4 removed `error`, a plain Response works on every 1.x
+        return new Response('Internal Server Error', { status: 500 });
       },
       {
         response: {
